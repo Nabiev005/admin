@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        .dark {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --border-color: #475569;
+        }
+        
+        .light {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-tertiary: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --border-color: #e2e8f0;
+        }
+        
+        .theme-transition {
+            transition: all 0.3s ease;
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.2s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .hover-lift {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        
+        .sidebar {
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+        }
+        
+        .main-content {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+        
+        .nav-item {
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+        
+        .loading-spinner {
+            border: 2px solid var(--border-color);
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="light theme-transition">
+  <div class="flex h-full min-h-full"><!-- Mobile Menu Button --> <button id="mobile-menu-btn" class="fixed top-4 left-4 z-50 md:hidden bg-blue-600 text-white p-2 rounded-lg"> ☰ <span data-translate="menu">Меню</span> </button> <!-- Sidebar -->
+   <div id="sidebar" class="sidebar w-64 p-6 slide-in fixed md:relative h-full z-40 md:block hidden md:translate-x-0 transform -translate-x-full transition-transform duration-300">
+    <div class="flex items-center mb-8">
+     <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center mr-3"><span class="text-white font-bold text-lg">A</span>
+     </div>
+     <div>
+      <h1 id="panel-title" class="text-xl font-bold">Админ панель</h1>
+      <p id="company-name" class="text-sm opacity-70">Ainabi.studio</p>
+     </div>
+    </div><!-- Language Selector -->
+    <div class="mb-6"><select id="language-selector" class="w-full p-2 rounded-lg border theme-transition" style="background: var(--bg-tertiary); color: var(--text-primary); border-color: var(--border-color);"> <option value="ky">🇰🇬 Кыргызча</option> <option value="ru">🇷🇺 Русский</option> <option value="en">🇺🇸 English</option> </select>
+    </div><!-- Theme Toggle -->
+    <div class="mb-6"><button id="theme-toggle" class="w-full p-2 rounded-lg border theme-transition hover-lift" style="background: var(--bg-tertiary); color: var(--text-primary); border-color: var(--border-color);"> <span id="theme-icon">🌙</span> <span id="theme-text">Караңгы режим</span> </button>
+    </div><!-- Navigation -->
+    <nav class="space-y-2"><a href="#" class="nav-item active flex items-center p-3 rounded-lg" data-section="dashboard"> <span class="mr-3">📊</span> <span data-translate="dashboard">Башкы бет</span> </a> <a href="#" class="nav-item flex items-center p-3 rounded-lg" data-section="users"> <span class="mr-3">👥</span> <span data-translate="users">Колдонуучулар</span> </a> <a href="#" class="nav-item flex items-center p-3 rounded-lg" data-section="products"> <span class="mr-3">🛍️</span> <span data-translate="products">Товарлар</span> </a> <a href="#" class="nav-item flex items-center p-3 rounded-lg" data-section="orders"> <span class="mr-3">📋</span> <span data-translate="orders">Буюртмалар</span> </a> <a href="#" class="nav-item flex items-center p-3 rounded-lg" data-section="settings"> <span class="mr-3">⚙️</span> <span data-translate="settings">Жөндөөлөр</span> </a>
+    </nav>
+   </div><!-- Main Content -->
+   <div class="main-content flex-1 p-6 pt-16 md:pt-6 theme-transition"><!-- Dashboard Section -->
+    <div id="dashboard-section" class="section fade-in">
+     <h2 class="text-3xl font-bold mb-6" data-translate="dashboard_title">Башкы бет</h2><!-- Stats Cards -->
+     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div class="stat-card p-6 rounded-xl hover-lift scale-in">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-sm opacity-70" data-translate="total_users">Жалпы колдонуучулар</p>
+         <p id="total-users" class="text-2xl font-bold">0</p>
+        </div>
+        <div class="text-3xl">
+         👥
+        </div>
+       </div>
+      </div>
+      <div class="stat-card p-6 rounded-xl hover-lift scale-in">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-sm opacity-70" data-translate="total_products">Жалпы товарлар</p>
+         <p id="total-products" class="text-2xl font-bold">0</p>
+        </div>
+        <div class="text-3xl">
+         🛍️
+        </div>
+       </div>
+      </div>
+      <div class="stat-card p-6 rounded-xl hover-lift scale-in">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-sm opacity-70" data-translate="total_orders">Жалпы буюртмалар</p>
+         <p id="total-orders" class="text-2xl font-bold">0</p>
+        </div>
+        <div class="text-3xl">
+         📋
+        </div>
+       </div>
+      </div>
+      <div class="stat-card p-6 rounded-xl hover-lift scale-in">
+       <div class="flex items-center justify-between">
+        <div>
+         <p class="text-sm opacity-70" data-translate="total_revenue">Жалпы киреше</p>
+         <p id="total-revenue" class="text-2xl font-bold">$0</p>
+        </div>
+        <div class="text-3xl">
+         💰
+        </div>
+       </div>
+      </div>
+     </div><!-- Recent Activity -->
+     <div class="stat-card p-6 rounded-xl">
+      <h3 class="text-xl font-semibold mb-4" data-translate="recent_activity">Акыркы иш-аракеттер</h3>
+      <div id="recent-activity" class="space-y-3">
+       <p class="opacity-70" data-translate="no_activity">Азырынча иш-аракет жок</p>
+      </div>
+     </div>
+    </div><!-- Users Section -->
+    <div id="users-section" class="section hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold" data-translate="users_management">Колдонуучуларды башкаруу</h2><button id="add-user-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover-lift"> <span data-translate="add_user">+ Колдонуучу кошуу</span> </button>
+     </div><!-- Add User Form -->
+     <div id="add-user-form" class="stat-card p-6 rounded-xl mb-6 hidden">
+      <h3 class="text-lg font-semibold mb-4" data-translate="add_new_user">Жаңы колдонуучу кошуу</h3>
+      <form id="user-form" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+       <div><label class="block text-sm font-medium mb-2" data-translate="name">Аты</label> <input type="text" id="user-name" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="email">Email</label> <input type="email" id="user-email" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="status">Статус</label> <select id="user-status" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);"> <option value="active" data-translate="active">Активдүү</option> <option value="inactive" data-translate="inactive">Активдүү эмес</option> </select>
+       </div>
+       <div class="flex items-end"><button type="submit" id="save-user-btn" class="bg-green-600 text-white px-6 py-3 rounded-lg hover-lift mr-2"> <span data-translate="save">Сактоо</span> </button> <button type="button" id="cancel-user-btn" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover-lift"> <span data-translate="cancel">Жокко чыгаруу</span> </button>
+       </div>
+      </form>
+     </div><!-- Users List -->
+     <div class="stat-card p-6 rounded-xl">
+      <div id="users-list" class="space-y-4">
+       <p class="opacity-70" data-translate="no_users">Колдонуучулар жок</p>
+      </div>
+     </div>
+    </div><!-- Products Section -->
+    <div id="products-section" class="section hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold" data-translate="products_management">Товарларды башкаруу</h2><button id="add-product-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover-lift"> <span data-translate="add_product">+ Товар кошуу</span> </button>
+     </div><!-- Add Product Form -->
+     <div id="add-product-form" class="stat-card p-6 rounded-xl mb-6 hidden">
+      <h3 class="text-lg font-semibold mb-4" data-translate="add_new_product">Жаңы товар кошуу</h3>
+      <form id="product-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div><label class="block text-sm font-medium mb-2" data-translate="product_name">Товардын аты</label> <input type="text" id="product-name" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="price">Баасы ($)</label> <input type="number" id="product-price" step="0.01" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="quantity">Саны</label> <input type="number" id="product-quantity" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div class="md:col-span-3 flex"><button type="submit" id="save-product-btn" class="bg-green-600 text-white px-6 py-3 rounded-lg hover-lift mr-2"> <span data-translate="save">Сактоо</span> </button> <button type="button" id="cancel-product-btn" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover-lift"> <span data-translate="cancel">Жокко чыгаруу</span> </button>
+       </div>
+      </form>
+     </div><!-- Products List -->
+     <div class="stat-card p-6 rounded-xl">
+      <div id="products-list" class="space-y-4">
+       <p class="opacity-70" data-translate="no_products">Товарлар жок</p>
+      </div>
+     </div>
+    </div><!-- Orders Section -->
+    <div id="orders-section" class="section hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-3xl font-bold" data-translate="orders_management">Буюртмаларды башкаруу</h2><button id="add-order-btn" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover-lift"> <span data-translate="add_order">+ Буюртма кошуу</span> </button>
+     </div><!-- Add Order Form -->
+     <div id="add-order-form" class="stat-card p-6 rounded-xl mb-6 hidden">
+      <h3 class="text-lg font-semibold mb-4" data-translate="add_new_order">Жаңы буюртма кошуу</h3>
+      <form id="order-form" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+       <div><label class="block text-sm font-medium mb-2" data-translate="customer_name">Кардардын аты</label> <input type="text" id="order-customer" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="product_name">Товардын аты</label> <input type="text" id="order-product" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div><label class="block text-sm font-medium mb-2" data-translate="amount">Сумма ($)</label> <input type="number" id="order-amount" step="0.01" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" required>
+       </div>
+       <div class="md:col-span-3 flex"><button type="submit" id="save-order-btn" class="bg-green-600 text-white px-6 py-3 rounded-lg hover-lift mr-2"> <span data-translate="save">Сактоо</span> </button> <button type="button" id="cancel-order-btn" class="bg-gray-500 text-white px-6 py-3 rounded-lg hover-lift"> <span data-translate="cancel">Жокко чыгаруу</span> </button>
+       </div>
+      </form>
+     </div><!-- Orders List -->
+     <div class="stat-card p-6 rounded-xl">
+      <div id="orders-list" class="space-y-4">
+       <p class="opacity-70" data-translate="no_orders">Буюртмалар жок</p>
+      </div>
+     </div>
+    </div><!-- Settings Section -->
+    <div id="settings-section" class="section hidden">
+     <h2 class="text-3xl font-bold mb-6" data-translate="settings_title">Жөндөөлөр</h2>
+     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="stat-card p-6 rounded-xl">
+       <h3 class="text-xl font-semibold mb-4" data-translate="general_settings">Жалпы жөндөөлөр</h3>
+       <div class="space-y-4">
+        <div><label class="block text-sm font-medium mb-2" data-translate="site_name">Сайттын аты</label> <input type="text" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" value="Admin Panel">
+        </div>
+        <div><label class="block text-sm font-medium mb-2" data-translate="admin_email">Админ Email</label> <input type="email" class="w-full p-3 rounded-lg border theme-transition" style="background: var(--bg-primary); color: var(--text-primary); border-color: var(--border-color);" value="admin@example.com">
+        </div>
+       </div>
+      </div>
+      <div class="stat-card p-6 rounded-xl">
+       <h3 class="text-xl font-semibold mb-4" data-translate="notifications">Билдирүүлөр</h3>
+       <div class="space-y-4"><label class="flex items-center"> <input type="checkbox" class="mr-3" checked> <span data-translate="email_notifications">Email билдирүүлөр</span> </label> <label class="flex items-center"> <input type="checkbox" class="mr-3" checked> <span data-translate="push_notifications">Push билдирүүлөр</span> </label> <label class="flex items-center"> <input type="checkbox" class="mr-3"> <span data-translate="sms_notifications">SMS билдирүүлөр</span> </label>
+       </div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Translations
+        const translations = {
+            ky: {
+                menu: "Меню",
+                dashboard: "Башкы бет",
+                users: "Колдонуучулар",
+                products: "Товарлар",
+                orders: "Буюртмалар",
+                settings: "Жөндөөлөр",
+                dashboard_title: "Башкы бет",
+                users_management: "Колдонуучуларды башкаруу",
+                products_management: "Товарларды башкаруу",
+                orders_management: "Буюртмаларды башкаруу",
+                settings_title: "Жөндөөлөр",
+                total_users: "Жалпы колдонуучулар",
+                total_products: "Жалпы товарлар",
+                total_orders: "Жалпы буюртмалар",
+                total_revenue: "Жалпы киреше",
+                recent_activity: "Акыркы иш-аракеттер",
+                no_activity: "Азырынча иш-аракет жок",
+                add_user: "+ Колдонуучу кошуу",
+                add_product: "+ Товар кошуу",
+                add_order: "+ Буюртма кошуу",
+                add_new_user: "Жаңы колдонуучу кошуу",
+                add_new_product: "Жаңы товар кошуу",
+                add_new_order: "Жаңы буюртма кошуу",
+                name: "Аты",
+                email: "Email",
+                status: "Статус",
+                active: "Активдүү",
+                inactive: "Активдүү эмес",
+                product_name: "Товардын аты",
+                price: "Баасы ($)",
+                quantity: "Саны",
+                customer_name: "Кардардын аты",
+                amount: "Сумма ($)",
+                save: "Сактоо",
+                cancel: "Жокко чыгаруу",
+                delete: "Өчүрүү",
+                edit: "Өзгөртүү",
+                no_users: "Колдонуучулар жок",
+                no_products: "Товарлар жок",
+                no_orders: "Буюртмалар жок",
+                general_settings: "Жалпы жөндөөлөр",
+                notifications: "Билдирүүлөр",
+                site_name: "Сайттын аты",
+                admin_email: "Админ Email",
+                email_notifications: "Email билдирүүлөр",
+                push_notifications: "Push билдирүүлөр",
+                sms_notifications: "SMS билдирүүлөр"
+            },
+            ru: {
+                menu: "Меню",
+                dashboard: "Панель управления",
+                users: "Пользователи",
+                products: "Товары",
+                orders: "Заказы",
+                settings: "Настройки",
+                dashboard_title: "Панель управления",
+                users_management: "Управление пользователями",
+                products_management: "Управление товарами",
+                orders_management: "Управление заказами",
+                settings_title: "Настройки",
+                total_users: "Всего пользователей",
+                total_products: "Всего товаров",
+                total_orders: "Всего заказов",
+                total_revenue: "Общий доход",
+                recent_activity: "Последняя активность",
+                no_activity: "Пока нет активности",
+                add_user: "+ Добавить пользователя",
+                add_product: "+ Добавить товар",
+                add_order: "+ Добавить заказ",
+                add_new_user: "Добавить нового пользователя",
+                add_new_product: "Добавить новый товар",
+                add_new_order: "Добавить новый заказ",
+                name: "Имя",
+                email: "Email",
+                status: "Статус",
+                active: "Активный",
+                inactive: "Неактивный",
+                product_name: "Название товара",
+                price: "Цена ($)",
+                quantity: "Количество",
+                customer_name: "Имя клиента",
+                amount: "Сумма ($)",
+                save: "Сохранить",
+                cancel: "Отмена",
+                delete: "Удалить",
+                edit: "Редактировать",
+                no_users: "Нет пользователей",
+                no_products: "Нет товаров",
+                no_orders: "Нет заказов",
+                general_settings: "Общие настройки",
+                notifications: "Уведомления",
+                site_name: "Название сайта",
+                admin_email: "Email администратора",
+                email_notifications: "Email уведомления",
+                push_notifications: "Push уведомления",
+                sms_notifications: "SMS уведомления"
+            },
+            en: {
+                menu: "Menu",
+                dashboard: "Dashboard",
+                users: "Users",
+                products: "Products",
+                orders: "Orders",
+                settings: "Settings",
+                dashboard_title: "Dashboard",
+                users_management: "User Management",
+                products_management: "Product Management",
+                orders_management: "Order Management",
+                settings_title: "Settings",
+                total_users: "Total Users",
+                total_products: "Total Products",
+                total_orders: "Total Orders",
+                total_revenue: "Total Revenue",
+                recent_activity: "Recent Activity",
+                no_activity: "No activity yet",
+                add_user: "+ Add User",
+                add_product: "+ Add Product",
+                add_order: "+ Add Order",
+                add_new_user: "Add New User",
+                add_new_product: "Add New Product",
+                add_new_order: "Add New Order",
+                name: "Name",
+                email: "Email",
+                status: "Status",
+                active: "Active",
+                inactive: "Inactive",
+                product_name: "Product Name",
+                price: "Price ($)",
+                quantity: "Quantity",
+                customer_name: "Customer Name",
+                amount: "Amount ($)",
+                save: "Save",
+                cancel: "Cancel",
+                delete: "Delete",
+                edit: "Edit",
+                no_users: "No users",
+                no_products: "No products",
+                no_orders: "No orders",
+                general_settings: "General Settings",
+                notifications: "Notifications",
+                site_name: "Site Name",
+                admin_email: "Admin Email",
+                email_notifications: "Email Notifications",
+                push_notifications: "Push Notifications",
+                sms_notifications: "SMS Notifications"
+            }
+        };
+
+        // Global variables
+        let currentLanguage = 'ky';
+        let isDarkMode = false;
+        let currentSection = 'dashboard';
+        let allData = [];
+        let isLoading = false;
+
+        // Default config for Element SDK
+        const defaultConfig = {
+            panel_title: "Admin Panel",
+            company_name: "Company Name",
+            background_color: "#ffffff",
+            surface_color: "#f8fafc",
+            text_color: "#0f172a",
+            primary_color: "#3b82f6",
+            secondary_color: "#6b7280"
+        };
+
+        // Data handler for Data SDK
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+                updateStats();
+                renderCurrentSection();
+            }
+        };
+
+        // Initialize SDKs
+        async function initializeSDKs() {
+            try {
+                // Initialize Data SDK
+                const dataResult = await window.dataSdk.init(dataHandler);
+                if (!dataResult.isOk) {
+                    console.error("Failed to initialize Data SDK");
+                }
+
+                // Initialize Element SDK
+                if (window.elementSdk) {
+                    await window.elementSdk.init({
+                        defaultConfig,
+                        onConfigChange: async (config) => {
+                            document.getElementById('panel-title').textContent = config.panel_title || defaultConfig.panel_title;
+                            document.getElementById('company-name').textContent = config.company_name || defaultConfig.company_name;
+                            
+                            // Apply colors
+                            document.documentElement.style.setProperty('--bg-primary', config.background_color || defaultConfig.background_color);
+                            document.documentElement.style.setProperty('--bg-secondary', config.surface_color || defaultConfig.surface_color);
+                            document.documentElement.style.setProperty('--text-primary', config.text_color || defaultConfig.text_color);
+                        },
+                        mapToCapabilities: (config) => ({
+                            recolorables: [
+                                {
+                                    get: () => config.background_color || defaultConfig.background_color,
+                                    set: (value) => {
+                                        if (window.elementSdk) {
+                                            window.elementSdk.setConfig({ background_color: value });
+                                        }
+                                    }
+                                },
+                                {
+                                    get: () => config.surface_color || defaultConfig.surface_color,
+                                    set: (value) => {
+                                        if (window.elementSdk) {
+                                            window.elementSdk.setConfig({ surface_color: value });
+                                        }
+                                    }
+                                },
+                                {
+                                    get: () => config.text_color || defaultConfig.text_color,
+                                    set: (value) => {
+                                        if (window.elementSdk) {
+                                            window.elementSdk.setConfig({ text_color: value });
+                                        }
+                                    }
+                                },
+                                {
+                                    get: () => config.primary_color || defaultConfig.primary_color,
+                                    set: (value) => {
+                                        if (window.elementSdk) {
+                                            window.elementSdk.setConfig({ primary_color: value });
+                                        }
+                                    }
+                                },
+                                {
+                                    get: () => config.secondary_color || defaultConfig.secondary_color,
+                                    set: (value) => {
+                                        if (window.elementSdk) {
+                                            window.elementSdk.setConfig({ secondary_color: value });
+                                        }
+                                    }
+                                }
+                            ],
+                            borderables: [],
+                            fontEditable: undefined,
+                            fontSizeable: undefined
+                        }),
+                        mapToEditPanelValues: (config) => new Map([
+                            ["panel_title", config.panel_title || defaultConfig.panel_title],
+                            ["company_name", config.company_name || defaultConfig.company_name]
+                        ])
+                    });
+                }
+            } catch (error) {
+                console.error("SDK initialization error:", error);
+            }
+        }
+
+        // Translation function
+        function translate(key) {
+            return translations[currentLanguage][key] || key;
+        }
+
+        // Update all translations
+        function updateTranslations() {
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                element.textContent = translate(key);
+            });
+            
+            // Update theme toggle text
+            document.getElementById('theme-text').textContent = isDarkMode ? 
+                (currentLanguage === 'ky' ? 'Жарык режим' : 
+                 currentLanguage === 'ru' ? 'Светлый режим' : 'Light Mode') :
+                (currentLanguage === 'ky' ? 'Караңгы режим' : 
+                 currentLanguage === 'ru' ? 'Темный режим' : 'Dark Mode');
+        }
+
+        // Toggle theme
+        function toggleTheme() {
+            isDarkMode = !isDarkMode;
+            document.body.className = isDarkMode ? 'dark theme-transition' : 'light theme-transition';
+            document.getElementById('theme-icon').textContent = isDarkMode ? '☀️' : '🌙';
+            updateTranslations();
+        }
+
+        // Show section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionName + '-section').classList.remove('hidden');
+            document.getElementById(sectionName + '-section').classList.add('fade-in');
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+            
+            currentSection = sectionName;
+            renderCurrentSection();
+        }
+
+        // Update statistics
+        function updateStats() {
+            const users = allData.filter(item => item.type === 'user');
+            const products = allData.filter(item => item.type === 'product');
+            const orders = allData.filter(item => item.type === 'order');
+            
+            document.getElementById('total-users').textContent = users.length;
+            document.getElementById('total-products').textContent = products.length;
+            document.getElementById('total-orders').textContent = orders.length;
+            
+            const totalRevenue = orders.reduce((sum, order) => sum + (order.price || 0), 0);
+            document.getElementById('total-revenue').textContent = `$${totalRevenue.toFixed(2)}`;
+            
+            // Update recent activity
+            const recentActivity = document.getElementById('recent-activity');
+            if (allData.length === 0) {
+                recentActivity.innerHTML = `<p class="opacity-70">${translate('no_activity')}</p>`;
+            } else {
+                const recent = allData.slice(-5).reverse();
+                recentActivity.innerHTML = recent.map(item => 
+                    `<div class="flex items-center justify-between p-3 rounded-lg" style="background: var(--bg-tertiary);">
+                        <span>${item.name || item.email || 'Unknown'}</span>
+                        <span class="text-sm opacity-70">${new Date(item.created_at).toLocaleDateString()}</span>
+                    </div>`
+                ).join('');
+            }
+        }
+
+        // Render current section
+        function renderCurrentSection() {
+            if (currentSection === 'users') {
+                renderUsers();
+            } else if (currentSection === 'products') {
+                renderProducts();
+            } else if (currentSection === 'orders') {
+                renderOrders();
+            }
+        }
+
+        // Render users
+        function renderUsers() {
+            const users = allData.filter(item => item.type === 'user');
+            const usersList = document.getElementById('users-list');
+            
+            if (users.length === 0) {
+                usersList.innerHTML = `<p class="opacity-70">${translate('no_users')}</p>`;
+                return;
+            }
+            
+            usersList.innerHTML = users.map(user => 
+                `<div class="flex items-center justify-between p-4 rounded-lg hover-lift" style="background: var(--bg-tertiary);">
+                    <div>
+                        <h4 class="font-semibold">${user.name}</h4>
+                        <p class="text-sm opacity-70">${user.email}</p>
+                        <span class="inline-block px-2 py-1 text-xs rounded-full ${user.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${translate(user.status)}</span>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editUser('${user.__backendId}')" class="text-blue-600 hover:text-blue-800">${translate('edit')}</button>
+                        <button onclick="deleteUser('${user.__backendId}')" class="text-red-600 hover:text-red-800">${translate('delete')}</button>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        // Render products
+        function renderProducts() {
+            const products = allData.filter(item => item.type === 'product');
+            const productsList = document.getElementById('products-list');
+            
+            if (products.length === 0) {
+                productsList.innerHTML = `<p class="opacity-70">${translate('no_products')}</p>`;
+                return;
+            }
+            
+            productsList.innerHTML = products.map(product => 
+                `<div class="flex items-center justify-between p-4 rounded-lg hover-lift" style="background: var(--bg-tertiary);">
+                    <div>
+                        <h4 class="font-semibold">${product.name}</h4>
+                        <p class="text-sm opacity-70">$${product.price} - ${translate('quantity')}: ${product.quantity}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editProduct('${product.__backendId}')" class="text-blue-600 hover:text-blue-800">${translate('edit')}</button>
+                        <button onclick="deleteProduct('${product.__backendId}')" class="text-red-600 hover:text-red-800">${translate('delete')}</button>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        // Render orders
+        function renderOrders() {
+            const orders = allData.filter(item => item.type === 'order');
+            const ordersList = document.getElementById('orders-list');
+            
+            if (orders.length === 0) {
+                ordersList.innerHTML = `<p class="opacity-70">${translate('no_orders')}</p>`;
+                return;
+            }
+            
+            ordersList.innerHTML = orders.map(order => 
+                `<div class="flex items-center justify-between p-4 rounded-lg hover-lift" style="background: var(--bg-tertiary);">
+                    <div>
+                        <h4 class="font-semibold">${order.name}</h4>
+                        <p class="text-sm opacity-70">${order.email} - $${order.price}</p>
+                    </div>
+                    <div class="flex space-x-2">
+                        <button onclick="editOrder('${order.__backendId}')" class="text-blue-600 hover:text-blue-800">${translate('edit')}</button>
+                        <button onclick="deleteOrder('${order.__backendId}')" class="text-red-600 hover:text-red-800">${translate('delete')}</button>
+                    </div>
+                </div>`
+            ).join('');
+        }
+
+        // Show loading state
+        function showLoading(buttonId) {
+            const button = document.getElementById(buttonId);
+            const originalText = button.innerHTML;
+            button.innerHTML = '<div class="loading-spinner"></div>';
+            button.disabled = true;
+            return originalText;
+        }
+
+        // Hide loading state
+        function hideLoading(buttonId, originalText) {
+            const button = document.getElementById(buttonId);
+            button.innerHTML = originalText;
+            button.disabled = false;
+        }
+
+        // Add user
+        async function addUser(event) {
+            event.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Максималдуу 999 элемент чеги жетти. Алгач кээ бир элементтерди өчүрүңүз.", "error");
+                return;
+            }
+            
+            const originalText = showLoading('save-user-btn');
+            
+            const userData = {
+                type: 'user',
+                name: document.getElementById('user-name').value.trim(),
+                email: document.getElementById('user-email').value.trim(),
+                status: document.getElementById('user-status').value,
+                created_at: new Date().toISOString()
+            };
+            
+            console.log('Creating user:', userData);
+            
+            try {
+                const result = await window.dataSdk.create(userData);
+                hideLoading('save-user-btn', originalText);
+                
+                if (result.isOk) {
+                    document.getElementById('user-form').reset();
+                    document.getElementById('add-user-form').classList.add('hidden');
+                    showToast("Колдонуучу ийгиликтүү кошулду!", "success");
+                } else {
+                    console.error('Create user error:', result.error);
+                    showToast("Колдонуучуну кошууда ката. Кайра аракет кылыңыз.", "error");
+                }
+            } catch (error) {
+                hideLoading('save-user-btn', originalText);
+                console.error('User creation error:', error);
+                showToast("Колдонуучуну кошууда ката. Кайра аракет кылыңыз.", "error");
+            }
+        }
+
+        // Add product
+        async function addProduct(event) {
+            event.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Максималдуу 999 элемент чеги жетти. Алгач кээ бир элементтерди өчүрүңүз.", "error");
+                return;
+            }
+            
+            const originalText = showLoading('save-product-btn');
+            
+            const productData = {
+                type: 'product',
+                name: document.getElementById('product-name').value.trim(),
+                price: parseFloat(document.getElementById('product-price').value) || 0,
+                quantity: parseInt(document.getElementById('product-quantity').value) || 0,
+                created_at: new Date().toISOString()
+            };
+            
+            console.log('Creating product:', productData);
+            
+            try {
+                const result = await window.dataSdk.create(productData);
+                hideLoading('save-product-btn', originalText);
+                
+                if (result.isOk) {
+                    document.getElementById('product-form').reset();
+                    document.getElementById('add-product-form').classList.add('hidden');
+                    showToast("Товар ийгиликтүү кошулду!", "success");
+                } else {
+                    console.error('Create product error:', result.error);
+                    showToast("Товарды кошууда ката. Кайра аракет кылыңыз.", "error");
+                }
+            } catch (error) {
+                hideLoading('save-product-btn', originalText);
+                console.error('Product creation error:', error);
+                showToast("Товарды кошууда ката. Кайра аракет кылыңыз.", "error");
+            }
+        }
+
+        // Add order
+        async function addOrder(event) {
+            event.preventDefault();
+            
+            if (allData.length >= 999) {
+                showToast("Максималдуу 999 элемент чеги жетти. Алгач кээ бир элементтерди өчүрүңүз.", "error");
+                return;
+            }
+            
+            const originalText = showLoading('save-order-btn');
+            
+            const orderData = {
+                type: 'order',
+                name: document.getElementById('order-customer').value.trim(),
+                email: document.getElementById('order-product').value.trim(),
+                price: parseFloat(document.getElementById('order-amount').value) || 0,
+                created_at: new Date().toISOString()
+            };
+            
+            console.log('Creating order:', orderData);
+            
+            try {
+                const result = await window.dataSdk.create(orderData);
+                hideLoading('save-order-btn', originalText);
+                
+                if (result.isOk) {
+                    document.getElementById('order-form').reset();
+                    document.getElementById('add-order-form').classList.add('hidden');
+                    showToast("Буюртма ийгиликтүү кошулду!", "success");
+                } else {
+                    console.error('Create order error:', result.error);
+                    showToast("Буюртманы кошууда ката. Кайра аракет кылыңыз.", "error");
+                }
+            } catch (error) {
+                hideLoading('save-order-btn', originalText);
+                console.error('Order creation error:', error);
+                showToast("Буюртманы кошууда ката. Кайра аракет кылыңыз.", "error");
+            }
+        }
+
+        // Delete functions
+        async function deleteUser(id) {
+            const user = allData.find(item => item.__backendId === id);
+            if (user) {
+                const result = await window.dataSdk.delete(user);
+                if (result.isOk) {
+                    showToast("User deleted successfully!", "success");
+                } else {
+                    showToast("Failed to delete user. Please try again.", "error");
+                }
+            }
+        }
+
+        async function deleteProduct(id) {
+            const product = allData.find(item => item.__backendId === id);
+            if (product) {
+                const result = await window.dataSdk.delete(product);
+                if (result.isOk) {
+                    showToast("Product deleted successfully!", "success");
+                } else {
+                    showToast("Failed to delete product. Please try again.", "error");
+                }
+            }
+        }
+
+        async function deleteOrder(id) {
+            const order = allData.find(item => item.__backendId === id);
+            if (order) {
+                const result = await window.dataSdk.delete(order);
+                if (result.isOk) {
+                    showToast("Order deleted successfully!", "success");
+                } else {
+                    showToast("Failed to delete order. Please try again.", "error");
+                }
+            }
+        }
+
+        // Edit functions (simplified - just show forms with current data)
+        function editUser(id) {
+            const user = allData.find(item => item.__backendId === id);
+            if (user) {
+                document.getElementById('user-name').value = user.name;
+                document.getElementById('user-email').value = user.email;
+                document.getElementById('user-status').value = user.status;
+                document.getElementById('add-user-form').classList.remove('hidden');
+            }
+        }
+
+        function editProduct(id) {
+            const product = allData.find(item => item.__backendId === id);
+            if (product) {
+                document.getElementById('product-name').value = product.name;
+                document.getElementById('product-price').value = product.price;
+                document.getElementById('product-quantity').value = product.quantity;
+                document.getElementById('add-product-form').classList.remove('hidden');
+            }
+        }
+
+        function editOrder(id) {
+            const order = allData.find(item => item.__backendId === id);
+            if (order) {
+                document.getElementById('order-customer').value = order.name;
+                document.getElementById('order-product').value = order.email;
+                document.getElementById('order-amount').value = order.price;
+                document.getElementById('add-order-form').classList.remove('hidden');
+            }
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `fixed top-4 right-4 p-4 rounded-lg text-white z-50 ${type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-600' : 'bg-blue-600'}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSDKs();
+            
+            // Language selector
+            document.getElementById('language-selector').addEventListener('change', function(e) {
+                currentLanguage = e.target.value;
+                updateTranslations();
+            });
+            
+            // Theme toggle
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            
+            // Mobile menu toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const sidebar = document.getElementById('sidebar');
+            
+            if (mobileMenuBtn && sidebar) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    sidebar.classList.toggle('hidden');
+                    sidebar.classList.toggle('-translate-x-full');
+                });
+            }
+            
+            // Navigation - Fixed event listeners
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.getAttribute('data-section');
+                    console.log('Navigating to section:', section);
+                    showSection(section);
+                    
+                    // Close mobile menu on navigation
+                    if (window.innerWidth < 768) {
+                        sidebar.classList.add('hidden');
+                        sidebar.classList.add('-translate-x-full');
+                    }
+                });
+            });
+            
+            // Add buttons
+            document.getElementById('add-user-btn').addEventListener('click', function() {
+                document.getElementById('add-user-form').classList.toggle('hidden');
+            });
+            
+            document.getElementById('add-product-btn').addEventListener('click', function() {
+                document.getElementById('add-product-form').classList.toggle('hidden');
+            });
+            
+            document.getElementById('add-order-btn').addEventListener('click', function() {
+                document.getElementById('add-order-form').classList.toggle('hidden');
+            });
+            
+            // Cancel buttons
+            document.getElementById('cancel-user-btn').addEventListener('click', function() {
+                document.getElementById('add-user-form').classList.add('hidden');
+                document.getElementById('user-form').reset();
+            });
+            
+            document.getElementById('cancel-product-btn').addEventListener('click', function() {
+                document.getElementById('add-product-form').classList.add('hidden');
+                document.getElementById('product-form').reset();
+            });
+            
+            document.getElementById('cancel-order-btn').addEventListener('click', function() {
+                document.getElementById('add-order-form').classList.add('hidden');
+                document.getElementById('order-form').reset();
+            });
+            
+            // Form submissions
+            document.getElementById('user-form').addEventListener('submit', addUser);
+            document.getElementById('product-form').addEventListener('submit', addProduct);
+            document.getElementById('order-form').addEventListener('submit', addOrder);
+            
+            // Initialize translations
+            updateTranslations();
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9997248c920b78d3',t:'MTc2MjI5MTA5NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
